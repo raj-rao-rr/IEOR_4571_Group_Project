@@ -93,9 +93,9 @@ class PortfolioEngine:
         peak = self.strategy_pnl['pnl'].cummax().clip(lower=1.0)   # starting capital counts as the first peak
         return (self.strategy_pnl['pnl'] / peak - 1)
     
-    def annualized_return(self) -> float:
+    def cagr(self) -> float:
         """
-        Calculate the annualized return over the strategy data period.
+        Calculate the compounded annual growth rate for the span.
 
         Returns:
             The annualized return as a decimal.
@@ -104,6 +104,15 @@ class PortfolioEngine:
         num_years = (self.strategy_pnl.index[-1] - self.strategy_pnl.index[0]).days / 365.25
         return (1 + total_return) ** (1 / num_years) - 1
 
+    def annualized_return(self) -> float:
+        """
+        Calculate the annualized return of the strategy PnL.
+
+        Returns:
+            The annualized volatility based on 252 trading periods.
+        """
+        return self.strategy_pnl['pnl'].pct_change().mean() * 252
+    
     def annualized_volatility(self) -> float:
         """
         Calculate the annualized volatility of the strategy PnL.
@@ -130,14 +139,15 @@ class PortfolioEngine:
 
         # Calculate performance statistics
         cum_total_return = self.strategy_pnl['pnl'].iloc[-1] - 100
+        cagr = self.cagr()
         annualized_return = self.annualized_return()
         annualized_volatility = self.annualized_volatility()
-        sharpe_ratio = annualized_return / annualized_volatility if annualized_volatility != 0 else np.nan
+        sharpe_ratio = cagr / annualized_volatility if annualized_volatility != 0 else np.nan
         
         max_drawdown = self.pnl_drawdown().min()
         average_drawdown = self.pnl_drawdown().mean()
 
-        calmar_ratio = annualized_return / abs(max_drawdown) if max_drawdown != 0 else np.nan
+        calmar_ratio = cagr / abs(max_drawdown) if max_drawdown != 0 else np.nan
 
         live_position = self.strategy_pnl[abs(self.strategy_pnl['signal']) > 0] # Filter out signal trades
         direction = live_position[
@@ -148,13 +158,16 @@ class PortfolioEngine:
 
         return {
             'Cumulative Total Return': cum_total_return,
+            'CAGR': cagr,
+            'Daily Return': annualized_return / 252,
+            'Daily Volatility': annualized_return / np.sqrt(252),
             'Annualized Return': annualized_return,
             'Annualized Volatility': annualized_volatility,
             'Sharpe Ratio': sharpe_ratio,
             'Calmar Ratio': calmar_ratio,
             'Max Drawdown': max_drawdown,
             'Average Drawdown': average_drawdown,
-            'Hit Ratio': hit_ratio
+            'Hit Ratio': hit_ratio,
         }
 
 
