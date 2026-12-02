@@ -160,7 +160,7 @@ class PortfolioEngine:
             'Cumulative Total Return': cum_total_return,
             'CAGR': cagr,
             'Daily Return': annualized_return / 252,
-            'Daily Volatility': annualized_return / np.sqrt(252),
+            'Daily Volatility': annualized_volatility / np.sqrt(252),
             'Annualized Return': annualized_return,
             'Annualized Volatility': annualized_volatility,
             'Sharpe Ratio': sharpe_ratio,
