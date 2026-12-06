@@ -1,0 +1,3 @@
+,ma_type,fast,slow,smoothed_sharpe,cell_sharpe
+long_short,ema,5,90,0.5256743339756857,0.6101770809391399
+long_flat,ema,5,90,0.9729481596724634,1.0446972318634093
