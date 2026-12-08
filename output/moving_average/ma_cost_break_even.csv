@@ -1,0 +1,4 @@
+,turnover / yr (train),turnover / yr (test),turnover / yr (full),break-even bp (train),break-even bp (test),break-even bp (full)
+Original 10/100 SMA L/S (lag fixed),6.2900195694716245,8.319021237303785,7.07527203156762,,,
+Optimised 5/90 EMA L/S,8.005479452054795,14.164819944598337,10.394535453784528,,,
+Optimised 5/90 EMA L/F,4.002739726027397,7.0824099722991685,5.197267726892264,45.07329827174544,,14.528803061693907
