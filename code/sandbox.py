@@ -138,7 +138,7 @@ class PortfolioEngine:
             raise ValueError("PnL has not been calculated. Please run strategy_pnl_creation() first.")
 
         # Calculate performance statistics
-        cum_total_return = self.strategy_pnl['pnl'].iloc[-1] - 100
+        cum_total_return = self.strategy_pnl['pnl'].iloc[-1] / 100 - 1
         cagr = self.cagr()
         annualized_return = self.annualized_return()
         annualized_volatility = self.annualized_volatility()
