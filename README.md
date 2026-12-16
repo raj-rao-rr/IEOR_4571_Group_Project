@@ -9,9 +9,19 @@ In our analysis, trading signals are constructed using price information availab
 
 ### 2.1. Moving Average Strategy
 - INSTRUCTIONS
-  - TBD
+  - Notebook: `code/strategy_moving_average.ipynb`. Run all cells from `code/` or the repo root. It reads `data/LQD_Price_Volume.csv`, and downloads it through `sandbox.py` if the file is missing or `REFRESH_DATA = True`.
+  - Settings are chosen on the training period (2004-01-01 to 2017-12-31) only. The test period (2018-01-01 to the last date) is used only to evaluate them; 2003 is used only to warm up the moving averages.
+  - Outputs go to `outputs/moving_avg_strategy/`: results, selected settings, drawdown series, cost sensitivity, trade statistics, permutation test, calendar-year returns and charts. The full parameter grids go to `temp/moving_avg_strategy/`.
 - **SIGNAL**
-  - TBD
+  - `P_t` = daily LQD close, adjusted for distributions (total return). `r_t = P_t / P_(t-1) - 1`.
+  - Moving averages of the price over `n` days: simple, `SMA_n(t) = mean(P_(t-n+1), ..., P_t)`, or exponential, `EMA_n(t) = a * P_t + (1 - a) * EMA_n(t-1)` with `a = 2 / (n + 1)`.
+  - Signal at the close of day `t`: `s_t = +1` if `MA_fast(t) > MA_slow(t)`. If it is below, `s_t = -1` (long/short) or `s_t = 0` (long/flat, cash earning 0%).
+  - The position is held from `t+1`: `R_t = s_(t-1) * r_t - c * |s_(t-1) - s_(t-2)|`. The notebook charges `c` = 1 bp per 100% of capital traded (`COST_BPS = 1`). At 0 bp, this README's general assumption, results are almost unchanged (see `ma_cost_sensitivity.csv`).
+  - Grid: fast window 5-50 (step 5), slow window 20-250 (step 10), fast < slow, SMA and EMA, long/short and long/flat (896 settings). For each mode, the chosen setting has the highest training Sharpe averaged over its 3x3 neighbourhood of windows. Selected: 5/90 EMA for both modes.
+  - Metrics: `CAGR = V_end^(365.25 / D) - 1`, where `V_end` is the growth of 1 over every day of the period (first day included) and `D` the calendar days from the close before the period's first day to its last day (same as `sandbox.PortfolioEngine`). `Vol = std(R_t) * sqrt(252)`. `Sharpe = CAGR / Vol` (risk-free rate 0). Max drawdown is the largest fall from the running peak.
+- **RESULT**
+  - 5/90 EMA long/flat reduced risk but did not beat buy & hold out of sample. In 2018-2026, Sharpe was −0.01 vs 0.20, volatility 5.6% vs 9.1% and max drawdown -17.6% vs -25.0%. In 2022 it returned -4.2% vs -17.9%.
+  - A permutation test finds timing skill in the training period but not in the test period. The long/short versions lost money out of sample.
 
 ### 2.2. Relative Strength Index (RSI) Strategy
 - INSTRUCTIONS
