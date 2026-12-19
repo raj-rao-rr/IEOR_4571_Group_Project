@@ -25,9 +25,11 @@ In our analysis, trading signals are constructed using price information availab
 
 ### 2.2. Relative Strength Index (RSI) Strategy
 - INSTRUCTIONS
-  - TBD
+  - Run all cells in `code/strategy_rsi.ipynb` (from the repo root or from `code/`). It reads `data/LQD_Price_Volume.csv`, grid-searches 27 configurations (RSI window N ∈ {7, 14, 21}, thresholds (L, H) ∈ {(25, 75), (30, 70), (35, 65)}, and three rule types: long/short, long only, long by default) on January 2004 – December 2017, then tests the configuration with the best training Sharpe once on January 2018 – November 2026 (the same windows as the other strategies). Tables and figures are written to `outputs/rsi_strategy/` and `temp/rsi_strategy/`; runtime is under a minute.
+  - The selected rule is also run in the RSI section of `summary_analysis.ipynb`.
 - **SIGNAL**
-  - TBD
+  - RSI_t = 100 − 100 / (1 + Ū_t / D̄_t), where Ū_t and D̄_t are Wilder-smoothed (α = 1/N) average daily gains and losses, with N = 21.
+  - Long by default: s_t = 0 (cash) if RSI_t > 70; s_t = 1 (long) if RSI_t ≤ 50; otherwise s_t = s_{t−1}. No short positions. The signal set at the close of day t is applied to the return of day t+1.
 
 ### 2.3. Short-Term Momentum Strategy
 - INSTRUCTIONS
